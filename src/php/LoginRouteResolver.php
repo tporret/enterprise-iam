@@ -73,13 +73,6 @@ final class LoginRouteResolver {
 				$result['matched_provider_name'] = (string) ( $idp['provider_name'] ?? '' );
 				$result['matched_protocol']      = (string) ( $idp['protocol'] ?? '' );
 
-				if ( $wp_user instanceof \WP_User ) {
-					if ( '' === $result['user_bound_provider_id'] ) {
-						$result['reason'] = 'local_account_on_sso_domain';
-						return $result;
-					}
-				}
-
 				$result['outcome']      = 'sso';
 				$result['reason']       = 'domain_matched_provider';
 				$result['redirect_url'] = $this->build_redirect_url( $idp );

@@ -2,7 +2,17 @@
 
 Enterprise Auth is a WordPress plugin for enterprise-ready authentication, provisioning, and Multisite-aware identity workflows.
 
-Version 1.8.2 is tested up to WordPress 7.0.
+Version 1.8.3 is tested up to WordPress 7.0.
+
+## 1.8.3 Security Release
+
+- Federation failure logs exclude callback URLs, raw provider errors, exception messages, and arbitrary context to avoid personal information and token leakage.
+- Public passkey challenges no longer look up email addresses or expose account-specific credential identifiers. The frontend also omits email from passkey request URLs.
+- SSO-mapped domains route consistently to their IdP without revealing whether a local account exists.
+- The login screen provides **Use local password or passkey** for intentionally-local and break-glass accounts on mapped domains.
+- Added PHP privacy regression harnesses and an isolated Chromium login UI regression; rebuilt production frontend assets.
+
+**Upgrade guidance:** Public passkey login requires discoverable/resident credentials. Existing non-discoverable credentials must be replaced through enrollment or users must use their permitted password/SSO alternative. The browser selects the passkey account independently of the routing email. Local accounts on SSO-mapped domains must select the explicit local-login option. No database migration is required. Restrict access to and clean up older federation logs under your retention policy.
 
 It combines:
 
@@ -363,7 +373,13 @@ On successful SSO authentication, the plugin applies the following steps in orde
 
 ### Login Routing
 
-The domain router (`/route-login`) returns `local` for any WordPress account that has no SSO provider binding, even if the email domain is mapped to an IdP. This ensures break-glass admin accounts and other intentionally-local accounts on SSO domains always reach the password/passkey form.
+The domain router (`/route-login`) routes every valid address on an SSO-mapped domain to its IdP, regardless of account existence or SSO binding. Unmapped domains use local authentication. This prevents continuation redirects from disclosing which addresses belong to local accounts.
+
+Break-glass administrators and other intentionally-local users on mapped domains must select **Use local password or passkey** on the login screen. This option does not perform an account lookup or bypass suspension and SSO-only account policies.
+
+Public passkey login uses discoverable/resident credentials without an email lookup or account-specific `allowCredentials`. The browser selects the passkey account; the email entered for routing does not restrict that selection. New enrollment already requires resident credentials. Existing non-discoverable credentials cannot use this public login flow; affected users must enroll a resident passkey or use their permitted password/SSO alternative.
+
+Federation failure logs retain correlation IDs, protocol, source, site, request method/IP, diagnostic phase/signal, and exception class/code. Callback URLs, provider error descriptions, raw details, arbitrary context, and exception messages are never logged. Existing logs may still contain sensitive information; restrict access and purge them under your retention policy.
 
 ## SCIM 2.0 Provisioning
 

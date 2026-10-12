@@ -40,11 +40,6 @@ final class PasskeyLoginController {
 					'callback'            => array( $this, 'get_request_options' ),
 					'permission_callback' => '__return_true', // public – login page
 					'args'                => array(
-						'email'       => array(
-							'type'              => 'string',
-							'required'          => false,
-							'sanitize_callback' => 'sanitize_email',
-						),
 						'redirect_to' => array(
 							'type'              => 'string',
 							'required'          => false,
@@ -64,37 +59,16 @@ final class PasskeyLoginController {
 	/**
 	 * GET – generate authentication challenge.
 	 *
-	 * If ?email is provided, only allow credentials for that user.
-	 * Otherwise, use discoverable / resident credentials.
+	 * Use discoverable credentials without exposing account-specific identifiers.
 	 */
 	public function get_request_options( \WP_REST_Request $request ): \WP_REST_Response {
-		$email       = $request->get_param( 'email' );
 		$redirect_to = $this->validated_redirect_target( (string) $request->get_param( 'redirect_to' ) );
 		$challenge   = WebAuthnHelper::generate_challenge();
-
-		$allow_credentials = array();
-		$user_id           = 0;
-
-		if ( $email ) {
-			$user = get_user_by( 'email', $email );
-			if ( ! $user ) {
-				// Return a valid challenge anyway to avoid user-enumeration timing attacks.
-				// No allowCredentials means the browser will fail gracefully.
-				$user_id = 0;
-			} else {
-				$user_id           = (int) $user->ID;
-				$sources           = CredentialRepository::find_all_for_user( $user_id );
-				$allow_credentials = array_map(
-					static fn( $src ) => $src->getPublicKeyCredentialDescriptor(),
-					$sources
-				);
-			}
-		}
 
 		$options = PublicKeyCredentialRequestOptions::create(
 			challenge: $challenge,
 			rpId: WebAuthnHelper::rp_id(),
-			allowCredentials: $allow_credentials,
+			allowCredentials: array(),
 			userVerification: PublicKeyCredentialRequestOptions::USER_VERIFICATION_REQUIREMENT_REQUIRED,
 			timeout: 60000,
 		);
@@ -106,7 +80,6 @@ final class PasskeyLoginController {
 			wp_json_encode(
 				array(
 					'options'     => WebAuthnHelper::serializer()->serialize( $options, 'json' ),
-					'user_id'     => $user_id,
 					'redirect_to' => $redirect_to,
 				)
 			),

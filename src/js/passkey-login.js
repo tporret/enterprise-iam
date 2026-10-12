@@ -212,6 +212,13 @@ import { base64urlToBuffer, bufferToBase64url } from './webauthn-encoding';
 			} );
 		} );
 
+		var localBtn = document.getElementById( 'ea-local-login-btn' );
+		if ( localBtn ) {
+			localBtn.addEventListener( 'click', function () {
+				transitionToStep2( userLogin.value.trim() );
+			} );
+		}
+
 		// Back button
 		var backBtn = document.getElementById( 'ea-back-btn' );
 		if ( backBtn ) {
@@ -275,13 +282,8 @@ import { base64urlToBuffer, bufferToBase64url } from './webauthn-encoding';
 			btn.disabled = true;
 			setStatus( 'ea-passkey-status', 'Waiting for passkey…', false );
 
-			var email = ( userLogin && userLogin.value ) || '';
 			var params = [];
 			var redirectTo = getQueryParam( 'redirect_to' );
-
-			if ( email ) {
-				params.push( 'email=' + encodeURIComponent( email ) );
-			}
 
 			if ( redirectTo ) {
 				params.push( 'redirect_to=' + encodeURIComponent( redirectTo ) );
@@ -303,20 +305,6 @@ import { base64urlToBuffer, bufferToBase64url } from './webauthn-encoding';
 						timeout: options.timeout,
 						userVerification: options.userVerification || 'preferred',
 					};
-
-					if (
-						options.allowCredentials &&
-						options.allowCredentials.length > 0
-					) {
-						publicKey.allowCredentials =
-							options.allowCredentials.map( function ( cred ) {
-								return {
-									type: cred.type,
-									id: base64urlToBuffer( cred.id ),
-									transports: cred.transports || [],
-								};
-							} );
-					}
 
 					return navigator.credentials
 						.get( { publicKey: publicKey } )

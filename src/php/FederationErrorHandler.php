@@ -18,6 +18,8 @@ final class FederationErrorHandler {
 	/**
 	 * Log a masked federation failure and return its correlation ID.
 	 *
+	 * Raw detail and exception messages are deliberately excluded from logs.
+	 *
 	 * @param array<string, scalar|null> $context
 	 */
 	public static function log( string $protocol, string $source, string $detail, array $context = array(), ?\Throwable $exception = null ): string {
@@ -29,25 +31,19 @@ final class FederationErrorHandler {
 			'source'         => sanitize_key( $source ),
 			'blog_id'        => get_current_blog_id(),
 			'request_method' => self::read_server_value( 'REQUEST_METHOD' ),
-			'request_uri'    => self::read_server_value( 'REQUEST_URI' ),
 			'remote_ip'      => self::read_server_value( 'REMOTE_ADDR' ),
-			'detail'         => self::normalize_text( $detail ),
 		);
 
-		foreach ( $context as $key => $value ) {
-			$normalized_key   = sanitize_key( (string) $key );
-			$normalized_value = self::normalize_context_value( $value );
-
-			if ( '' === $normalized_key || null === $normalized_value ) {
+		foreach ( array( 'phase', 'diag_signal' ) as $key ) {
+			if ( ! isset( $context[ $key ] ) || ! is_string( $context[ $key ] ) ) {
 				continue;
 			}
 
-			$payload[ $normalized_key ] = $normalized_value;
+			$payload[ $key ] = sanitize_key( $context[ $key ] );
 		}
 
 		if ( null !== $exception ) {
-			$payload['exception_class']   = self::normalize_text( $exception::class );
-			$payload['exception_message'] = self::normalize_text( $exception->getMessage() );
+			$payload['exception_class'] = self::normalize_text( $exception::class );
 
 			if ( 0 !== (int) $exception->getCode() ) {
 				$payload['exception_code'] = (int) $exception->getCode();
@@ -72,12 +68,11 @@ final class FederationErrorHandler {
 		$encoded = wp_json_encode( $payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 		if ( false === $encoded ) {
 			$encoded = sprintf(
-				'reference=%s protocol=%s source=%s blog_id=%d detail=%s',
+				'reference=%s protocol=%s source=%s blog_id=%d',
 				$reference,
 				$payload['protocol'] ?? '',
 				$payload['source'] ?? '',
-				(int) ( $payload['blog_id'] ?? 0 ),
-				self::normalize_text( $detail )
+				(int) ( $payload['blog_id'] ?? 0 )
 			);
 		}
 
@@ -100,22 +95,6 @@ final class FederationErrorHandler {
 		}
 
 		return add_query_arg( $query_args, wp_login_url() );
-	}
-
-	/**
-	 * Normalize a scalar context value for structured logging.
-	 */
-	private static function normalize_context_value( mixed $value ): string|int|float|bool|null {
-		if ( is_bool( $value ) || is_int( $value ) || is_float( $value ) ) {
-			return $value;
-		}
-
-		if ( null === $value || ! is_scalar( $value ) ) {
-			return null;
-		}
-
-		$normalized = self::normalize_text( (string) $value );
-		return '' === $normalized ? null : $normalized;
 	}
 
 	/**

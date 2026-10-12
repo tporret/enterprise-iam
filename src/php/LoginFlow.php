@@ -96,6 +96,9 @@ final class LoginFlow {
 				<?php echo esc_html__( 'Continue', 'enterprise-auth' ); ?>
 			</button>
 			<p id="ea-route-status" class="ea-login-status"></p>
+			<button type="button" id="ea-local-login-btn" class="button button-secondary">
+				<?php echo esc_html__( 'Use local password or passkey', 'enterprise-auth' ); ?>
+			</button>
 		</div>
 
 		<!-- Step 2: Passkey alternative (hidden until routing resolves to local) -->

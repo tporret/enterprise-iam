@@ -4,7 +4,7 @@ Tags: iam, identity, access-management, saml, oidc, passkeys, webauthn, sso, sec
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 8.3
-Stable tag: 1.8.2
+Stable tag: 1.8.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,7 +16,7 @@ Enterprise Auth provides a modern IAM layer for WordPress teams that need strong
 
 Key features:
 
-* Passkey authentication (WebAuthn) for passwordless login
+* Discoverable/resident passkey authentication (WebAuthn) for passwordless login without public email lookup
 * Tenant-scoped device-bound passkey policy that can reject backup-eligible synced credentials during enrollment
 * Employee self-service passkey enrollment from Profile -> Passkeys
 * Network-managed Multisite defaults with explicit site override policy controls
@@ -60,7 +60,7 @@ Key features:
 * IAM posture dashboard with site and network risk rollups
 * Identity audit hooks (`ea_identity_event`) for SSO login and SCIM lifecycle integrations
 * REST API cache-control hardening — all plugin endpoints return `Cache-Control: no-store` to prevent CDN/proxy caching of sensitive dynamic responses
-* Correct local vs SSO routing — local accounts on SSO domains always reach the password form
+* Account-independent domain routing with an explicit "Use local password or passkey" option for local and break-glass accounts on SSO domains
 * Security hardening controls for WordPress auth behaviour
 * React-based admin configuration UI
 
@@ -195,6 +195,15 @@ Yes. Each site can configure a Deprovision Steward in the SCIM settings screen. 
 
 == Changelog ==
 
+= 1.8.3 =
+* Security: excluded callback URLs, raw provider errors, exception messages, and arbitrary context from federation failure logs while retaining correlation IDs and safe diagnostics.
+* Security: removed public email lookup and account-specific credential identifiers from passkey challenges; passkey request URLs no longer contain email.
+* Security: made SSO-mapped domain routing independent of account existence and provider binding.
+* Feature: added an explicit "Use local password or passkey" login option for intentionally-local and break-glass accounts on mapped domains.
+* Compatibility: public passkey login now requires discoverable/resident credentials and the browser selects the account independently of the routing email.
+* Test: added privacy regression harnesses and an isolated Chromium login UI regression.
+* Build: rebuilt production frontend assets and synchronized release metadata.
+
 = 1.8.2 =
 * Compatibility: bumped release metadata for the 1.8.2 tagged release.
 
@@ -311,6 +320,9 @@ Yes. Each site can configure a Deprovision Steward in the SCIM settings screen. 
 * Group and wildcard role mapping
 
 == Upgrade Notice ==
+
+= 1.8.3 =
+PII leakage hardening changes login behavior: public passkey login requires discoverable/resident credentials. Users with non-discoverable credentials must enroll a resident passkey or use their permitted password/SSO alternative. Local and break-glass accounts on SSO-mapped domains must select "Use local password or passkey". No database migration required. Restrict access to and clean up older federation logs under your retention policy.
 
 = 1.8.2 =
 Release metadata update only. No manual migration required.
