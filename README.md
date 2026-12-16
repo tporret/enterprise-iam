@@ -2,7 +2,13 @@
 
 Enterprise Auth is a WordPress plugin for enterprise-ready authentication, provisioning, and Multisite-aware identity workflows.
 
-Version 1.8.3 is tested up to WordPress 7.0.
+Version 1.8.4 is tested up to WordPress 7.0.
+
+## 1.8.4 Maintenance Release
+
+- Gate release packages on PHP regression harnesses, PHPCS, and an isolated browser test.
+- Install and activate the generated ZIP on WordPress before publishing it.
+- Harden profile badge output and document targeted compatibility exceptions for PHPCS.
 
 ## 1.8.3 Security Release
 

@@ -4,7 +4,7 @@ Tags: iam, identity, access-management, saml, oidc, passkeys, webauthn, sso, sec
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 8.3
-Stable tag: 1.8.3
+Stable tag: 1.8.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -195,6 +195,11 @@ Yes. Each site can configure a Deprovision Steward in the SCIM settings screen. 
 
 == Changelog ==
 
+= 1.8.4 =
+* Build: gate release packages on PHP regression harnesses, PHPCS, and an isolated browser test.
+* Test: install and activate the generated ZIP on WordPress before publishing.
+* Fix: filter profile badge markup and preserve existing APIs while resolving PHPCS findings.
+
 = 1.8.3 =
 * Security: excluded callback URLs, raw provider errors, exception messages, and arbitrary context from federation failure logs while retaining correlation IDs and safe diagnostics.
 * Security: removed public email lookup and account-specific credential identifiers from passkey challenges; passkey request URLs no longer contain email.
@@ -320,6 +325,9 @@ Yes. Each site can configure a Deprovision Steward in the SCIM settings screen. 
 * Group and wildcard role mapping
 
 == Upgrade Notice ==
+
+= 1.8.4 =
+Maintenance release with automated release checks and profile badge output hardening. No database migration required.
 
 = 1.8.3 =
 PII leakage hardening changes login behavior: public passkey login requires discoverable/resident credentials. Users with non-discoverable credentials must enroll a resident passkey or use their permitted password/SSO alternative. Local and break-glass accounts on SSO-mapped domains must select "Use local password or passkey". No database migration required. Restrict access to and clean up older federation logs under your retention policy.
