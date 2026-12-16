@@ -75,6 +75,7 @@ final class PasskeyRegistrationController {
 
 		// Build the user entity; the id is a stable opaque handle.
 		$user_handle = hash( 'sha256', (string) $user_id, true );
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Encode the binary WebAuthn user handle for storage.
 		update_user_meta( $user_id, self::USER_HANDLE_META, base64_encode( $user_handle ) );
 		$display_name = $user->display_name;
 		if ( '' === $display_name ) {

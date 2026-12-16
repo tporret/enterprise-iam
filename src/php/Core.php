@@ -287,6 +287,7 @@ final class Core {
 			$this->clear_sso_session_meta( $user_id );
 
 			// Redirect immediately to the IdP logout endpoint.
+			// phpcs:ignore WordPress.Security.SafeRedirect.wp_redirect_wp_redirect -- The configured IdP is an external redirect.
 			wp_redirect( $redirect );
 			exit;
 		}

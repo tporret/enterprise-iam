@@ -12,6 +12,7 @@ final class IdpRepositoryManager {
 
 	public function __construct(
 		private IdpRepositoryInterface $repository,
+		// phpcs:ignore WordPress.NamingConventions.ValidVariableName.VariableNotSnakeCase -- Preserve named-argument compatibility.
 		private string $storageLabel = ''
 	) {
 	}
@@ -32,6 +33,7 @@ final class IdpRepositoryManager {
 		return $all;
 	}
 
+	// phpcs:ignore WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid -- Preserve the existing public API.
 	public function hasAny(): bool {
 		return count( $this->repository->readAllRaw() ) > 0;
 	}
@@ -52,6 +54,7 @@ final class IdpRepositoryManager {
 	/**
 	 * @return array<string, mixed>|null
 	 */
+	// phpcs:ignore WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid -- Preserve the existing public API.
 	public function findByDomain( string $domain ): ?array {
 		$domain = strtolower( trim( $domain ) );
 
@@ -84,6 +87,7 @@ final class IdpRepositoryManager {
 			error_log(
 				sprintf(
 					'CRITICAL: Enterprise IAM failed to encrypt %sclient_secret for IdP "%s": %s',
+					// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Existing promoted property.
 					'' !== $this->storageLabel ? $this->storageLabel . ' ' : '',
 					$idp_id,
 					$e->getMessage()

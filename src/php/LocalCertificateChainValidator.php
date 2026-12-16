@@ -38,6 +38,7 @@ final class LocalCertificateChainValidator implements CertificateChainValidator 
 			}
 		}
 
+		// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- These arrays are certificate data, not HTML output.
 		throw CertificateChainException::create( $untrusted_certificates, $trusted_certificates );
 	}
 
@@ -65,7 +66,9 @@ final class LocalCertificateChainValidator implements CertificateChainValidator 
 
 		if ( count( array_unique( $certificate_pems ) ) !== count( $certificate_pems ) ) {
 			throw CertificateChainException::create(
+				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Certificate data must remain unchanged.
 				$untrusted_certificates,
+				// phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Certificate data must remain unchanged.
 				array( $trusted_certificate ),
 				'Invalid certificate chain with duplicated certificates.'
 			);

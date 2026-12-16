@@ -25,6 +25,7 @@ define( 'ENTERPRISE_AUTH_URL', plugin_dir_url( __FILE__ ) );
 
 function enterprise_auth_missing_dependencies_notice( string $detail = '' ): void {
 	if ( '' !== $detail ) {
+		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- Dependency failures must be visible to operators.
 		error_log( 'Enterprise Auth dependency load failure: ' . $detail );
 	}
 
@@ -59,6 +60,7 @@ if ( ! file_exists( $autoloader ) ) {
 }
 
 $autoload_warning = '';
+// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- Capture broken autoloader warnings for the dependency notice.
 set_error_handler(
 	static function ( int $errno, string $errstr ) use ( &$autoload_warning ): bool {
 		$autoload_warning = $errstr;

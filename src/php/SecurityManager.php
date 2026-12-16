@@ -270,6 +270,7 @@ final class SecurityManager {
 					exit;
 				}
 
+				// phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- Reuse the WordPress core translation.
 				$errors->add( 'invalid_key', __( 'Invalid key.' ) );
 			},
 			10,
@@ -281,6 +282,7 @@ final class SecurityManager {
 	 * Return the generic lost-password response used for SSO-managed accounts.
 	 */
 	private static function get_masked_password_reset_message(): string {
+		// phpcs:ignore WordPress.WP.I18n.MissingArgDomain -- Reuse the WordPress core translation.
 		return __( '<strong>Error:</strong> There is no account with that username or email address.' );
 	}
 

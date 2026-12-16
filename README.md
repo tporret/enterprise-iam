@@ -154,6 +154,12 @@ Fixture payloads live under `tests/e2e/fixtures/` so you can extend them for you
 
 PHPCS with WordPress Coding Standards (WPCS) is configured via `phpcs.xml.dist`.
 
+The quality workflow runs the PHP regression harnesses, PHPCS, and the isolated
+login-privacy browser test on pushes and pull requests. Release and rebuild
+workflows require those gates, then install and activate the generated ZIP on
+WordPress 6.6.1 before uploading it. The browser test is mocked; it does not
+establish real IdP interoperability.
+
 ```bash
 composer lint        # Run PHPCS static analysis
 composer lint:fix    # Run PHPCBF to auto-fix style issues

@@ -77,7 +77,8 @@ final class CredentialRepository {
 	public static function save( PublicKeyCredentialSource $source, int $user_id, string $compliance_status = self::COMPLIANCE_STATUS_COMPLIANT, string $registration_origin = '' ): void {
 		global $wpdb;
 
-		$table      = DatabaseManager::table_name();
+		$table = DatabaseManager::table_name();
+		// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Third-party WebAuthn property.
 		$trust_path = self::serialize_trust_path( $source->trustPath );
 
 		// Accessing third-party object properties keeps their upstream names.
@@ -253,6 +254,7 @@ final class CredentialRepository {
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $wpdb->get_results(
+			// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The argument array matches the generated placeholders.
 			$wpdb->prepare(
 				"SELECT user_id, COUNT(*) AS total, SUM(CASE WHEN compliance_status = %s THEN 1 ELSE 0 END) AS compliant, SUM(CASE WHEN compliance_status = %s THEN 1 ELSE 0 END) AS legacy_non_compliant, MAX(last_used_at) AS last_used_at FROM {$table} WHERE user_id IN ({$placeholders}) GROUP BY user_id",
 				...$args

@@ -104,7 +104,7 @@ final class UserAdminVisibility {
 				<?php endif; ?>
 				<tr>
 					<th><label><?php echo esc_html__( 'Identity Source', 'enterprise-auth' ); ?></label></th>
-					<td><?php echo $this->render_badges( array( $this->identity_label( (string) $identity['identity_source'] ) ) ); ?></td>
+					<td><?php echo wp_kses_post( $this->render_badges( array( $this->identity_label( (string) $identity['identity_source'] ) ) ) ); ?></td>
 				</tr>
 				<tr>
 					<th><label><?php echo esc_html__( 'Provider', 'enterprise-auth' ); ?></label></th>
@@ -132,11 +132,11 @@ final class UserAdminVisibility {
 				</tr>
 				<tr>
 					<th><label><?php echo esc_html__( 'Site Suspension', 'enterprise-auth' ); ?></label></th>
-					<td><?php echo $this->render_badges( array( $identity['suspended_site'] ? __( 'Suspended', 'enterprise-auth' ) : __( 'Active', 'enterprise-auth' ) ) ); ?></td>
+					<td><?php echo wp_kses_post( $this->render_badges( array( $identity['suspended_site'] ? __( 'Suspended', 'enterprise-auth' ) : __( 'Active', 'enterprise-auth' ) ) ) ); ?></td>
 				</tr>
 				<tr>
 					<th><label><?php echo esc_html__( 'Network Suspension', 'enterprise-auth' ); ?></label></th>
-					<td><?php echo $this->render_badges( array( $identity['suspended_network'] ? __( 'Suspended', 'enterprise-auth' ) : __( 'Active', 'enterprise-auth' ) ) ); ?></td>
+					<td><?php echo wp_kses_post( $this->render_badges( array( $identity['suspended_network'] ? __( 'Suspended', 'enterprise-auth' ) : __( 'Active', 'enterprise-auth' ) ) ) ); ?></td>
 				</tr>
 				<tr>
 					<th><label><?php echo esc_html__( 'Last SSO Login', 'enterprise-auth' ); ?></label></th>
@@ -149,6 +149,7 @@ final class UserAdminVisibility {
 				<tr>
 					<th><label><?php echo esc_html__( 'Passkey Counts', 'enterprise-auth' ); ?></label></th>
 					<td>
+						<?php /* translators: 1: total passkeys, 2: compliant passkeys, 3: legacy passkeys. */ ?>
 						<p class="ea-identity-value"><?php echo esc_html( sprintf( __( '%1$d total / %2$d compliant / %3$d legacy', 'enterprise-auth' ), (int) ( $passkeys['total'] ?? 0 ), (int) ( $passkeys['compliant'] ?? 0 ), (int) ( $passkeys['legacy_non_compliant'] ?? 0 ) ) ); ?></p>
 					</td>
 				</tr>
@@ -164,7 +165,7 @@ final class UserAdminVisibility {
 				<?php endif; ?>
 				<tr>
 					<th><label><?php echo esc_html__( 'Passkey Step-Up Required', 'enterprise-auth' ); ?></label></th>
-					<td><?php echo $this->render_badges( array( ! empty( $passkeys['step_up_required'] ) ? __( 'Required', 'enterprise-auth' ) : __( 'Not Required', 'enterprise-auth' ) ) ); ?></td>
+					<td><?php echo wp_kses_post( $this->render_badges( array( ! empty( $passkeys['step_up_required'] ) ? __( 'Required', 'enterprise-auth' ) : __( 'Not Required', 'enterprise-auth' ) ) ) ); ?></td>
 				</tr>
 			</tbody>
 		</table>
@@ -300,14 +301,17 @@ final class UserAdminVisibility {
 
 		$parts = array();
 		if ( $compliant > 0 ) {
+			/* translators: %d: number of compliant passkeys. */
 			$parts[] = sprintf( __( '%d compliant', 'enterprise-auth' ), $compliant );
 		}
 
 		if ( $legacy > 0 ) {
+			/* translators: %d: number of legacy passkeys. */
 			$parts[] = sprintf( __( '%d legacy', 'enterprise-auth' ), $legacy );
 		}
 
 		if ( array() === $parts ) {
+			/* translators: %d: total number of passkeys. */
 			$parts[] = sprintf( __( '%d total', 'enterprise-auth' ), $total );
 		}
 

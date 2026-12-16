@@ -87,6 +87,7 @@ final class FederationFlowManager {
 			return $code_verifier;
 		}
 
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- PKCE requires base64url encoding.
 		$code_challenge = rtrim( strtr( base64_encode( hash( 'sha256', $code_verifier, true ) ), '+/', '-_' ), '=' );
 
 		$issued = FederationFlowGuard::issue(
@@ -130,6 +131,7 @@ final class FederationFlowManager {
 	 */
 	private static function base64url_random( int $bytes ) {
 		try {
+			// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Encode random bytes as a URL-safe token.
 			return rtrim( strtr( base64_encode( random_bytes( $bytes ) ), '+/', '-_' ), '=' );
 		} catch ( \Throwable $e ) {
 			return new \WP_Error( 'ea_federation_flow_random', 'Federation flow values could not be generated.' );

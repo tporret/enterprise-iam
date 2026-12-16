@@ -30,6 +30,7 @@ final class PasskeyPolicy {
 			return;
 		}
 
+		// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Third-party WebAuthn property.
 		if ( true === $credential_source->backupEligible ) {
 			throw AttestationPolicyException::credential_sync_not_permitted(
 				'Synced backup-eligible passkeys are not permitted when a tenant requires a device-bound passkey.'
@@ -38,6 +39,7 @@ final class PasskeyPolicy {
 	}
 
 	public static function compliance_status_for_new_credential( PublicKeyCredentialSource $credential_source ): string {
+		// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Third-party WebAuthn property.
 		if ( self::requires_device_bound_authenticators() && true === $credential_source->backupEligible ) {
 			return self::COMPLIANCE_STATUS_LEGACY_NON_COMPLIANT;
 		}

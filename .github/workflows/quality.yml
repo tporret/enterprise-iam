@@ -1,0 +1,58 @@
+name: Quality gates
+
+on:
+  push:
+  pull_request:
+  workflow_call:
+    inputs:
+      ref:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: bcmath, curl, dom, intl, mbstring, simplexml, sodium, xmlreader, xmlwriter, zip
+          tools: composer:v2
+          coverage: none
+      - name: Install dependencies
+        id: dependencies
+        run: composer install --prefer-dist --no-interaction
+      - name: Run PHP regression harnesses
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          tests=(tests/diagnose/*_harness.php)
+          test "${#tests[@]}" -gt 0
+          for test in "${tests[@]}"; do
+            php "$test"
+          done
+      - name: Run PHPCS
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' }}
+        run: php vendor/bin/phpcs
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Run isolated browser regression
+        run: npm run e2e -- login-privacy.spec.js

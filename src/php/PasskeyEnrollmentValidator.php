@@ -21,6 +21,7 @@ final class PasskeyEnrollmentValidator {
 	/**
 	 * @return array{success: true, credential_source: PublicKeyCredentialSource}|array{success: false, code: string, message: string}
 	 */
+	// phpcs:ignore WordPress.NamingConventions.ValidFunctionName.MethodNameInvalid -- Preserve the existing public API.
 	public function validateEnrollment( PublicKeyCredentialCreationOptions $creation_options, string $request_body ): array {
 		$serializer = WebAuthnHelper::serializer();
 

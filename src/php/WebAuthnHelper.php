@@ -115,12 +115,14 @@ final class WebAuthnHelper {
 	 * Enforce the plugin's strict attestation policy after ceremony validation.
 	 */
 	public static function enforce_attestation_policy( PublicKeyCredentialSource $credential_source ): void {
+		// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Third-party WebAuthn property.
 		if ( 'none' === strtolower( $credential_source->attestationType ) ) {
 			throw AttestationPolicyException::attestation_format_rejected(
 				'The authenticator returned attestation format "none", which is non-verifiable and not accepted for managed enrollment.'
 			);
 		}
 
+		// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Third-party WebAuthn property.
 		if ( ! $credential_source->trustPath instanceof CertificateTrustPath ) {
 			throw AttestationPolicyException::attestation_trust_path_required(
 				'Passkey attestation did not include a certificate trust path.'
@@ -133,6 +135,7 @@ final class WebAuthnHelper {
 			);
 		}
 
+		// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Third-party WebAuthn property.
 		if ( ! in_array( $credential_source->attestationType, self::allowed_attestation_types(), true ) ) {
 			throw AttestationPolicyException::attestation_format_rejected(
 				'Only direct certificate-backed attestation is accepted.'

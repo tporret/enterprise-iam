@@ -18,8 +18,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  quality:
+    uses: ./.github/workflows/quality.yml
+    with:
+      ref: ${{ github.event_name == 'workflow_dispatch' && (startsWith(github.event.inputs.tag_name, 'refs/tags/') && github.event.inputs.tag_name || format('refs/tags/{0}', github.event.inputs.tag_name)) || format('refs/tags/{0}', github.event.release.tag_name) }}
+
   build-release-asset:
+    needs: quality
     runs-on: ubuntu-latest
+
+    services:
+      database:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: wordpress
+          MARIADB_ROOT_PASSWORD: wordpress
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
 
     env:
       TAG_NAME: ''
@@ -188,7 +208,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ steps.php-version.outputs.version || '8.3' }}
-          extensions: bcmath, dom, simplexml, xmlreader, xmlwriter
+          extensions: bcmath, curl, dom, intl, mbstring, mysqli, simplexml, sodium, xmlreader, xmlwriter, zip
           tools: composer:v2.9
           coverage: none
 
@@ -390,6 +410,30 @@ jobs:
           test -f "verify-dist/${PLUGIN_SLUG}/build/passkey-login.js"
           test -f "verify-dist/${PLUGIN_SLUG}/vendor/phpdocumentor/reflection-docblock/src/DocBlockFactory.php"
           test -f "verify-dist/${PLUGIN_SLUG}/vendor/phpstan/phpdoc-parser/src/ParserConfig.php"
+
+      - name: Install and activate release package
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar -o "$RUNNER_TEMP/wp-cli.phar"
+          wp() { php "$RUNNER_TEMP/wp-cli.phar" --path="$RUNNER_TEMP/wordpress" "$@"; }
+          mkdir -p "$RUNNER_TEMP/wordpress"
+          wp core download --version=6.6.1
+          wp config create --dbname=wordpress --dbuser=root --dbpass=wordpress --dbhost=127.0.0.1:3306
+          wp core install --url=http://localhost --title=CI --admin_user=ci-admin --admin_password=ci-password --admin_email=ci@example.test --skip-email
+          wp plugin install "$GITHUB_WORKSPACE/dist/$ASSET_NAME" --activate
+          wp plugin is-active "$PLUGIN_SLUG"
+          wp eval '
+            if (!has_action("ea_identity_event") || !isset(rest_get_server()->get_routes()["/enterprise-auth/v1/scim/v2/Users"])) {
+                WP_CLI::error("Plugin did not initialize its hooks and REST routes.");
+            }
+            global $wpdb;
+            foreach (array(\EnterpriseAuth\Plugin\DatabaseManager::table_name(), \EnterpriseAuth\Plugin\DatabaseManager::audit_table_name()) as $table) {
+                if ($wpdb->get_var($wpdb->prepare("SHOW TABLES LIKE %s", $wpdb->esc_like($table))) !== $table) {
+                    WP_CLI::error("Plugin table missing: " . $table);
+                }
+            }
+          '
 
       - name: Generate checksum
         shell: bash

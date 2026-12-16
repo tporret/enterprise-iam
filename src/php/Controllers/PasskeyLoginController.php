@@ -138,7 +138,8 @@ final class PasskeyLoginController {
 
 		// Look up the stored credential by credential ID.
 		// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
-		$credential_source   = CredentialRepository::find_by_credential_id( $pkc->rawId );
+		$credential_source = CredentialRepository::find_by_credential_id( $pkc->rawId );
+		// phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- Third-party WebAuthn property.
 		$credential_metadata = CredentialRepository::find_metadata_by_credential_id( $pkc->rawId );
 		if ( ! $credential_source ) {
 			return new \WP_REST_Response( array( 'error' => 'Credential not found.' ), 400 );
@@ -227,6 +228,7 @@ final class PasskeyLoginController {
 	 * We look through the credentials table to find the matching user_id.
 	 */
 	private function resolve_user_id( string $user_handle ): int {
+		// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Encode the binary WebAuthn user handle for storage.
 		$encoded = base64_encode( $user_handle );
 
 		$user_ids = get_users(
@@ -257,6 +259,7 @@ final class PasskeyLoginController {
 		foreach ( $user_ids as $uid ) {
 			$expected = hash( 'sha256', (string) $uid, true );
 			if ( hash_equals( $expected, $user_handle ) ) {
+				// phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Encode the binary WebAuthn user handle for storage.
 				update_user_meta( (int) $uid, self::USER_HANDLE_META, base64_encode( $user_handle ) );
 				return (int) $uid;
 			}

@@ -22,6 +22,7 @@ final class AuditLogger {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name comes from the WordPress database prefix.
 				"SELECT id, event, source, result, actor_user_id, target_user_id, blog_id, network_id, request_route, request_method, request_ip, request_user_agent, metadata, created_at FROM {$table} ORDER BY created_at DESC, id DESC LIMIT %d",
 				$limit
 			),
@@ -175,6 +176,7 @@ final class AuditLogger {
 	}
 
 	private static function request_user_agent(): string {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The truncated value is sanitized before use.
 		return isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( substr( wp_unslash( (string) $_SERVER['HTTP_USER_AGENT'] ), 0, 255 ) ) : '';
 	}
 }
