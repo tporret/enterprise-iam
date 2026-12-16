@@ -8,7 +8,7 @@ on:
         required: false
         type: string
       checkout_ref:
-        description: 'Branch, tag, or commit SHA to build when not rebuilding a tagged release (example: main or c77e168)'
+        description: 'Branch, tag, or full commit SHA to build when not rebuilding a tagged release'
         required: false
         type: string
 
